@@ -1,0 +1,156 @@
+GUIA DE LOS 3 SCRIPTS PARA TAZAS
+================================
+
+Archivos
+--------
+1. preparar_taza.py        Taza de 11 oz (plantilla MUG0201)
+2. preparar_taza_15oz.py   Taza de 15 oz (plantilla oficial de 15 oz)
+3. desvanecer_taza.py      Desvanece los bordes de cualquier diseno
+
+
+DEPENDENCIAS
+------------
+- Python 3.8 o superior (se prueba con "python --version").
+- Libreria Pillow (la usan los 3 scripts).
+- Libreria NumPy (solo la usa desvanecer_taza.py).
+
+Instalacion (una sola vez):
+
+    pip install pillow numpy
+
+Si "pip" no funciona, prueba con:  python -m pip install pillow numpy
+
+Los scripts no necesitan internet. Se ejecutan desde una terminal, en la carpeta
+donde esten el script y tu imagen. Si el nombre de la imagen tiene espacios, ponlo
+entre comillas:  python preparar_taza.py "mi diseno.png"
+
+
+-----------------------------------------------------------------------------
+1) preparar_taza.py  (11 oz)
+-----------------------------------------------------------------------------
+Que hace:
+  - Escala tu imagen al tamano exacto de la plantilla.
+  - Corta los 4 huecos del asa (medios circulos) en BLANCO PURO.
+  - La invierte en espejo (la sublimacion se imprime al reves).
+  - Guarda un PNG a 300 DPI y un PDF en hoja A4 horizontal con la imagen a tamano real.
+
+Modos (--modo):
+  completa  (POR DEFECTO, con asa)
+            10.312 x 3.875 in = 261.92 x 98.43 mm = 3094 x 1162 px a 300 DPI.
+            Radio de los huecos 12.51 mm. Centro del hueco de arriba a 22.24 mm del
+            borde superior; centro del hueco de abajo a 19.87 mm del borde inferior;
+            56.31 mm entre centros. Los centros quedan sobre el borde izquierdo y derecho.
+  sin-asa   8.444 x 2.997 in = 214.48 x 76.12 mm = 2533 x 899 px a 300 DPI, sin huecos.
+            Es la caja "no full wrap" de la plantilla, para prensa de calor normal.
+
+Uso:
+    python preparar_taza.py mi_diseno.png
+    python preparar_taza.py mi_diseno.png --modo sin-asa
+    python preparar_taza.py mi_diseno.png salida.png --papel carta
+    python preparar_taza.py mi_diseno.png --sin-espejo --guia
+
+Archivos que genera (junto a tu imagen, si no das nombre de salida):
+    mi_diseno_TAZA_listo.png / .pdf              (modo completa)
+    mi_diseno_TAZA_sin_asa_listo.png / .pdf      (modo sin-asa)
+    mi_diseno_TAZA_listo_guia.png                (solo con --guia, solo modo completa)
+
+
+-----------------------------------------------------------------------------
+2) preparar_taza_15oz.py  (15 oz)
+-----------------------------------------------------------------------------
+Funciona igual que el de 11 oz, pero con las medidas de la plantilla de 15 oz.
+Es un archivo aparte; no modifica al de 11 oz.
+
+Modos (--modo):
+  completa  (POR DEFECTO, con asa)
+            10.75 x 4.25 in = 273.05 x 107.95 mm = 3225 x 1275 px a 300 DPI.
+            Radio de los huecos 12.70 mm (0.5 in). Centro del hueco de arriba a 22.33 mm
+            del borde superior; centro del hueco de abajo a 19.97 mm del borde inferior;
+            65.63 mm entre centros.
+  sin-asa   8.5 x 4 in = 215.9 x 101.6 mm = 2550 x 1200 px a 300 DPI, sin huecos.
+            OJO: esta medida es la mas repetida por vendedores, NO sale de una
+            plantilla oficial. Si tu proveedor da otra, usa --ancho-mm y --alto-mm.
+
+Uso:
+    python preparar_taza_15oz.py mi_diseno.png
+    python preparar_taza_15oz.py mi_diseno.png --modo sin-asa
+    python preparar_taza_15oz.py mi_diseno.png salida.png --papel carta
+    python preparar_taza_15oz.py mi_diseno.png --sin-espejo --guia
+
+Archivos que genera:
+    mi_diseno_TAZA15_listo.png / .pdf            (modo completa)
+    mi_diseno_TAZA15_sin_asa_listo.png / .pdf    (modo sin-asa)
+    mi_diseno_TAZA15_listo_guia.png              (solo con --guia, solo modo completa)
+
+
+OPCIONES COMUNES A LOS DOS SCRIPTS DE TAZA (11 oz y 15 oz)
+-----------------------------------------------------------
+  --modo         completa (por defecto) o sin-asa.
+  --ajuste       Como adaptar tu imagen al tamano de la plantilla:
+                   cubrir   (por defecto) escala y recorta lo que sobre, sin deformar.
+                   estirar  ajusta al tamano exacto, deformando si la proporcion no coincide.
+                   contener la imagen cabe entera y se rellena de blanco.
+  --papel        a4 (por defecto) o carta. Hoja del PDF, siempre horizontal.
+  --dpi          Resolucion de salida (300 por defecto).
+  --sin-pdf      No genera el PDF.
+  --sin-espejo   No invierte la imagen (por defecto SI se invierte, para sublimar).
+  --guia         Guarda ademas una vista previa SIN espejo con el contorno ROJO de los
+                 huecos. Es solo para revisar: NO se imprime.
+  --ancho-mm / --alto-mm                 Medidas propias de la imagen, en milimetros.
+  --asa-radio / --asa-sup / --asa-sep    Medidas propias de los huecos, en milimetros
+                 (radio, distancia del borde superior al centro del hueco de arriba, y
+                 distancia entre los dos centros). Solo aplican en el modo completa.
+
+Como imprimir:
+  - Imprime el PDF al 100 % ("Tamano real" o "Predeterminado"). NO uses "ajustar a la
+    pagina": cambiaria el tamano.
+  - Abrir el PNG en el visor de fotos puede estirarlo a pagina completa; usa el PDF.
+  - Los huecos salen en blanco puro: en sublimacion el blanco es "sin tinta".
+  - El archivo de impresion no lleva bordes de color; el rojo solo existe en el
+    archivo _guia.png.
+  - Haz una prueba en papel normal antes de sublimar.
+
+
+-----------------------------------------------------------------------------
+3) desvanecer_taza.py  (desvanecer bordes)
+-----------------------------------------------------------------------------
+Que hace:
+  Desvanece los bordes de una imagen hacia blanco (o hacia transparente). Sirve para
+  disenos donde quieres que los bordes se pierdan suavemente. En sublimacion, el
+  blanco es "sin tinta", asi que el borde queda del color de la taza.
+  Es independiente de los otros dos: se usa antes o despues, o solo.
+
+Opciones:
+  --lados   Que bordes se desvanecen:
+              ambos         izquierda y derecha (POR DEFECTO)
+              izquierda, derecha, arriba, abajo
+              arriba-abajo
+              todos         los cuatro lados
+  --ancho   Porcentaje del ANCHO que se desvanece en cada lado horizontal (15 por defecto).
+  --alto    Porcentaje del ALTO que se desvanece en cada lado vertical
+            (por defecto, el mismo valor que --ancho).
+  --fondo   blanco (por defecto, recomendado para sublimar) o transparente.
+  --curva   suave (por defecto, mas natural) o lineal.
+
+Uso:
+    python desvanecer_taza.py diseno.png
+    python desvanecer_taza.py diseno.png salida.png --lados todos --ancho 10 --alto 14
+    python desvanecer_taza.py diseno.png --lados arriba-abajo --alto 20
+    python desvanecer_taza.py diseno.png --fondo transparente
+
+Archivo que genera:
+    diseno_difuminado.png   (o el nombre de salida que indiques)
+Las esquinas se desvanecen en los dos sentidos cuando eliges varios lados.
+
+
+FLUJO RECOMENDADO
+-----------------
+  1. (Opcional) Desvanecer bordes:
+        python desvanecer_taza.py diseno.png diseno_fade.png --lados todos
+  2. Preparar para la taza (11 o 15 oz):
+        python preparar_taza.py diseno_fade.png
+        python preparar_taza_15oz.py diseno_fade.png
+  3. Imprimir el PDF generado al 100 %, en espejo, con papel y tinta de sublimacion.
+
+Nota: si desvanecer los bordes con el modo completa, los huecos del asa se cortan
+despues y quedan en blanco puro de todas formas.
